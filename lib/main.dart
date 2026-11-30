@@ -188,39 +188,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         _ => null,
       },
-      bottomNavigationBar: MediaQuery(
-        // Подписи меню не увеличиваем вместе с системным шрифтом,
-        // иначе «Источники» переносятся по буквам.
-        data: MediaQuery.of(context).copyWith(
-          textScaler:
-              MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0),
-        ),
-        child: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.wb_sunny_outlined),
-                selectedIcon: Icon(Icons.wb_sunny),
-                label: 'Сегодня'),
-            NavigationDestination(
-                icon: Icon(Icons.swipe_up_outlined),
-                selectedIcon: Icon(Icons.swipe_up),
-                label: 'Лента'),
-            NavigationDestination(
-                icon: Icon(Icons.explore_outlined),
-                selectedIcon: Icon(Icons.explore),
-                label: 'Обзор'),
-            NavigationDestination(
-                icon: Icon(Icons.bookmark_border),
-                selectedIcon: Icon(Icons.bookmark),
-                label: 'Моё'),
-            NavigationDestination(
-                icon: Icon(Icons.local_library_outlined),
-                selectedIcon: Icon(Icons.local_library),
-                label: 'Источники'),
-          ],
-        ),
+      bottomNavigationBar: CompactNavBar(
+        selected: _tab,
+        onSelect: (i) => setState(() => _tab = i),
+        items: const [
+          NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny, 'Сегодня'),
+          NavItem(Icons.swipe_up_outlined, Icons.swipe_up, 'Лента'),
+          NavItem(Icons.explore_outlined, Icons.explore, 'Обзор'),
+          NavItem(Icons.bookmark_border, Icons.bookmark, 'Моё'),
+          NavItem(Icons.local_library_outlined, Icons.local_library, 'Источники'),
+        ],
       ),
     );
   }

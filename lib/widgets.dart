@@ -439,6 +439,93 @@ class _WidgetPreview extends StatelessWidget {
   }
 }
 
+/// Пункт нижнего меню.
+class NavItem {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  const NavItem(this.icon, this.selectedIcon, this.label);
+}
+
+/// Компактное нижнее меню: 50 точек вместо стандартных 80.
+/// Выбранный пункт — цветом и подложкой под значком.
+class CompactNavBar extends StatelessWidget {
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final List<NavItem> items;
+  const CompactNavBar(
+      {super.key,
+      required this.selected,
+      required this.onSelect,
+      required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final bg = theme.navigationBarTheme.backgroundColor ?? scheme.surface;
+    return Material(
+      color: bg,
+      child: SafeArea(
+        top: false,
+        child: MediaQuery(
+          // Подписи не увеличиваем вместе с системным шрифтом.
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+          child: SizedBox(
+            height: 50,
+            child: Row(children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkResponse(
+                    onTap: () => onSelect(i),
+                    radius: 34,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 44,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: i == selected
+                                ? scheme.primary.withValues(alpha: 0.16)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            i == selected ? items[i].selectedIcon : items[i].icon,
+                            size: 20,
+                            color: i == selected
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: uiFont,
+                            fontSize: 10.5,
+                            fontWeight:
+                                i == selected ? FontWeight.w700 : FontWeight.w500,
+                            color: i == selected
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Пустой экран с подсказкой.
 class EmptyHint extends StatelessWidget {
   final IconData icon;

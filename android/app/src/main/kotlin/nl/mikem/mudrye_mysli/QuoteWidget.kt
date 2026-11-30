@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Bundle
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -21,8 +23,14 @@ open class QuoteWidget : AppWidgetProvider() {
     open val layout: Int get() = R.layout.quote_widget
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        val v = views(ctx, layout)
-        for (id in ids) mgr.updateAppWidget(id, v)
+        for (id in ids) mgr.updateAppWidget(id, views(ctx, layout, mgr, id))
+    }
+
+    /** Размер виджета поменяли — пересчитать квадрат. */
+    override fun onAppWidgetOptionsChanged(
+        ctx: Context, mgr: AppWidgetManager, id: Int, options: Bundle
+    ) {
+        mgr.updateAppWidget(id, views(ctx, layout, mgr, id))
     }
 
     companion object {
@@ -43,14 +51,37 @@ open class QuoteWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             for ((cls, layout) in kinds) {
                 val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
-                if (ids.isEmpty()) continue
-                val v = views(ctx, layout)
-                for (id in ids) mgr.updateAppWidget(id, v)
+                for (id in ids) mgr.updateAppWidget(id, views(ctx, layout, mgr, id))
             }
         }
 
-        private fun views(ctx: Context, layout: Int): RemoteViews {
+        /**
+         * Маленький и большой виджеты — квадратные, как системные (фото,
+         * часы): ячейки рабочего стола обычно выше, чем шире, поэтому
+         * карточка ставится по центру ячейки с отступами по краям.
+         */
+        private fun squareInsets(ctx: Context, mgr: AppWidgetManager, id: Int, v: RemoteViews) {
+            val o = mgr.getAppWidgetOptions(id)
+            val portrait = ctx.resources.configuration.orientation ==
+                Configuration.ORIENTATION_PORTRAIT
+            // В портретной ориентации ширина — minWidth, высота — maxHeight.
+            val w = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+            val h = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+            else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            if (w <= 0 || h <= 0) return
+            val d = ctx.resources.displayMetrics.density
+            val side = minOf(w, h)
+            val dx = ((w - side) / 2f * d).toInt()
+            val dy = ((h - side) / 2f * d).toInt()
+            v.setViewPadding(R.id.widget_frame, dx, dy, dx, dy)
+        }
+
+        private fun views(
+            ctx: Context, layout: Int, mgr: AppWidgetManager? = null, id: Int = 0
+        ): RemoteViews {
             val v = RemoteViews(ctx.packageName, layout)
+            if (mgr != null && layout != R.layout.quote_widget) squareInsets(ctx, mgr, id, v)
             val q = Reminders.quoteFor(ctx, 0)
             val text = q?.first?.takeIf { it.isNotEmpty() }
                 ?: "Откройте «Мудрые мысли», чтобы увидеть мысль дня."
