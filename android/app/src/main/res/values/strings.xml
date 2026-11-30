@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Мысль дня на рабочем столе</string>
+    <string name="widget_description">Мысль дня — средний виджет 4×2</string>
+    <string name="widget_small">Мысль дня — маленький виджет 2×2</string>
+    <string name="widget_large">Мысль дня — большой виджет 4×4, с датой</string>
 </resources>

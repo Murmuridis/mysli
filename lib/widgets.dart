@@ -312,6 +312,133 @@ class _SpeakButtonState extends State<SpeakButton> {
   }
 }
 
+/// Выбор размера виджета и добавление его на рабочий стол.
+/// Возвращает true, если телефон принял запрос.
+Future<bool> chooseWidget(BuildContext context) async {
+  final supported = await Native.widgetSupported();
+  if (!context.mounted) return false;
+  final size = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (c) {
+      final scheme = Theme.of(c).colorScheme;
+      Widget option(String id, String title, String sub, double w, double h,
+              int lines) =>
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.pop(c, id),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(children: [
+                  SizedBox(
+                    width: 92,
+                    height: 72,
+                    child: Center(child: _WidgetPreview(w: w, h: h, lines: lines)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(sub,
+                            style: TextStyle(
+                                fontSize: 13, color: scheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.add),
+                ]),
+              ),
+            ),
+          );
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Размер виджета',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(
+                'После добавления размер можно менять: долгое нажатие на '
+                'виджет и потянуть за края.',
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              option('small', 'Маленький · 2×2',
+                  'Квадратик с цитатой — для коротких мыслей', 46, 46, 3),
+              option('medium', 'Средний · 4×2',
+                  'Полоса во всю ширину экрана', 88, 44, 3),
+              option('large', 'Большой · 4×4',
+                  'Крупный текст, дата и автор', 72, 72, 6),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  if (size == null || !context.mounted) return false;
+  final ok = supported && await Native.pinWidget(size);
+  if (!ok && context.mounted) {
+    final name = switch (size) {
+      'small' => 'маленький',
+      'large' => 'большой',
+      _ => 'средний',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        duration: const Duration(seconds: 6),
+        content: Text('Добавьте вручную: долгое нажатие на рабочий стол → '
+            'Виджеты → «Мудрые мысли» → «Мысль дня · $name».')));
+  }
+  return ok;
+}
+
+/// Схематичный рисунок виджета для окна выбора.
+class _WidgetPreview extends StatelessWidget {
+  final double w, h;
+  final int lines;
+  const _WidgetPreview({required this.w, required this.h, required this.lines});
+
+  @override
+  Widget build(BuildContext context) {
+    const text = Color(0xFFF1E9D8), gold = Color(0xFFD4A85A);
+    return Container(
+      width: w,
+      height: h,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1C2541), Color(0xFF0B132B)]),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < lines; i++)
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 1.6),
+              height: 2.6,
+              width: (w - 14) * (i == lines - 1 ? 0.55 : 0.9),
+              color: text.withValues(alpha: 0.75),
+            ),
+          const SizedBox(height: 3),
+          Container(height: 2.2, width: (w - 14) * 0.35, color: gold),
+        ],
+      ),
+    );
+  }
+}
+
 /// Пустой экран с подсказкой.
 class EmptyHint extends StatelessWidget {
   final IconData icon;

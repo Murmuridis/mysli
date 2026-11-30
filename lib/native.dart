@@ -56,8 +56,9 @@ class Native {
   static Future<bool> widgetSupported() async =>
       (await _call<bool>('widgetSupported')) ?? false;
 
-  static Future<bool> pinWidget() async =>
-      (await _call<bool>('pinWidget')) ?? false;
+  /// Добавить виджет: size — 'small' (2×2), 'medium' (4×2), 'large' (4×4).
+  static Future<bool> pinWidget([String size = 'medium']) async =>
+      (await _call<bool>('pinWidget', size)) ?? false;
 
   // ---------- Файлы ----------
 

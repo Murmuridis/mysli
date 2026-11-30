@@ -160,8 +160,9 @@ class MainActivity : FlutterActivity() {
                         if (Build.VERSION.SDK_INT >= 26) {
                             val mgr = android.appwidget.AppWidgetManager.getInstance(this)
                             if (mgr.isRequestPinAppWidgetSupported) {
+                                val size = call.arguments as? String ?: "medium"
                                 ok = mgr.requestPinAppWidget(
-                                    android.content.ComponentName(this, QuoteWidget::class.java),
+                                    android.content.ComponentName(this, QuoteWidget.providerFor(size)),
                                     null, null
                                 )
                             }

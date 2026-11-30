@@ -210,7 +210,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     ]),
                     Text(
                       'Виджет показывает сегодняшнюю мысль прямо на экране '
-                      'телефона — даже не открывая приложение.',
+                      'телефона — даже не открывая приложение. Три размера: '
+                      'маленький, средний и большой.',
                       style: TextStyle(
                           fontSize: 13.5, color: scheme.onSurfaceVariant),
                     ),
@@ -218,11 +219,12 @@ class _TodayScreenState extends State<TodayScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: () async {
-                          await Native.pinWidget();
-                          await _closeWidgetTip();
+                          if (await chooseWidget(context)) {
+                            await _closeWidgetTip();
+                          }
                         },
                         icon: const Icon(Icons.add),
-                        label: const Text('Добавить виджет'),
+                        label: const Text('Выбрать размер'),
                       ),
                     ),
                   ],

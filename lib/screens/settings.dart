@@ -254,16 +254,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ListTile(
           leading: const Icon(Icons.widgets_outlined),
           title: const Text('Мысль дня на рабочем столе'),
-          subtitle: const Text('Нажмите, чтобы добавить. Или: долгое нажатие '
-              'на пустое место рабочего стола → Виджеты → «Мудрые мысли».'),
+          subtitle: const Text('Три размера: маленький 2×2, средний 4×2 и '
+              'большой 4×4 с датой. Нажмите, чтобы выбрать и добавить.'),
           isThreeLine: true,
-          onTap: () async {
-            final ok = await Native.pinWidget();
-            if (!ok) {
-              _toast('Добавьте виджет вручную: долгое нажатие на рабочий '
-                  'стол → Виджеты → «Мудрые мысли».');
-            }
-          },
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => chooseWidget(context),
         ),
         header('Текст'),
         Padding(
