@@ -19,7 +19,7 @@ HOSTING=$(ls -d "$TMP"/mysli-*/hosting | head -1)
 cp "$HOSTING"/*.php "$DEST"/
 AUTH="$HOME/.murden_auth.json"
 cat > "$DEST/conf.php" <<EOF
-<?php return ['auth' => '$AUTH'];
+<?php return array('auth' => '$AUTH');
 EOF
 cat > "$DEST/.htaccess" <<EOF
 Options -Indexes
@@ -29,11 +29,11 @@ DirectoryIndex index.php
 </FilesMatch>
 EOF
 # пароль создаём только один раз; дальше его меняют из приложения
-# файл с прошлой выкладки с хешем $2b$ (старый PHP его не читает) — создаём заново
-grep -q '\$2b\$' "$AUTH" 2>/dev/null && rm -f "$AUTH"
+# файл с прошлой выкладки в другом формате хеша — создаём заново
+grep -q 's1\$' "$AUTH" 2>/dev/null || rm -f "$AUTH"
 if [ ! -s "$AUTH" ]; then
   SECRET=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
-  printf '{"hash":"%s","secret":"%s"}' '$2y$10$W/NYqykd5QFBIlimR4ov4.q8lCCIBYWqheawalwfwNkOJ8X6QODxi' "$SECRET" > "$AUTH"
+  printf '{"hash":"%s","secret":"%s"}' 's1$b3617bd1d05dd88172ea4337daf490eb$b22a5453ec980325ce97f42531bd80593a3929558e780a60be15bc79f3034218' "$SECRET" > "$AUTH"
   chmod 600 "$AUTH"
 fi
 rm -rf "$TMP"

@@ -60,5 +60,20 @@ if (!function_exists('hash_equals')) {
 function md_rand_hex($n) {
     if (function_exists('random_bytes')) return bin2hex(random_bytes($n));
     if (function_exists('openssl_random_pseudo_bytes')) return bin2hex(openssl_random_pseudo_bytes($n));
+    $u = @file_get_contents('/dev/urandom', false, null, 0, $n);
+    if ($u !== false && strlen($u) === $n) return bin2hex($u);
     return hash('sha256', uniqid(mt_rand(), true) . microtime());
 }
+
+// Пароль: 20000 кругов sha256 с солью (на хостинге PHP 5.2 — нет password_hash)
+function md_hash($pw, $salt) {
+    $h = '';
+    for ($i = 0; $i < 20000; $i++) $h = hash('sha256', $h . $pw . $salt);
+    return 's1$' . $salt . '$' . $h;
+}
+function md_verify($pw, $stored) {
+    $p = explode('$', (string)$stored);
+    if (count($p) !== 3 || $p[0] !== 's1') return false;
+    return hash_equals($stored, md_hash($pw, $p[1]));
+}
+function md_new_hash($pw) { return md_hash($pw, md_rand_hex(16)); }

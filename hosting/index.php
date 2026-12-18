@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $d = md_load();
     if (!md_throttle_ok()) {
         $err = 'Слишком много попыток. Подождите 10 минут.';
-    } elseif ($d && password_verify((isset($_POST['password']) ? (string)$_POST['password'] : ''), $d['hash'])) {
+    } elseif ($d && md_verify((isset($_POST['password']) ? (string)$_POST['password'] : ''), $d['hash'])) {
         md_set_cookie($d);
         header('Location: ./');
         exit;
