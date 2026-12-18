@@ -6,12 +6,14 @@ function md_conf() {
     return $c;
 }
 function md_load() {
-    $f = md_conf()['auth'];
+    $cc = md_conf();
+    $f = $cc['auth'];
     $d = is_file($f) ? json_decode(file_get_contents($f), true) : null;
     return is_array($d) ? $d : null;
 }
 function md_save($d) {
-    $f = md_conf()['auth'];
+    $cc = md_conf();
+    $f = $cc['auth'];
     $tmp = $f . '.tmp';
     file_put_contents($tmp, json_encode($d), LOCK_EX);
     chmod($tmp, 0600);
@@ -31,13 +33,15 @@ function md_set_cookie($d) {
 // Не больше 8 неверных попыток за 10 минут.
 function md_recent($t) { return $t > time() - 600; }
 function md_throttle_ok() {
-    $f = md_conf()['auth'] . '.fails';
+    $cc = md_conf();
+    $f = $cc['auth'] . '.fails';
     $a = is_file($f) ? json_decode(file_get_contents($f), true) : array();
     $a = array_values(array_filter(is_array($a) ? $a : array(), 'md_recent'));
     return count($a) < 8;
 }
 function md_fail() {
-    $f = md_conf()['auth'] . '.fails';
+    $cc = md_conf();
+    $f = $cc['auth'] . '.fails';
     $a = is_file($f) ? json_decode(file_get_contents($f), true) : array();
     $a = array_values(array_filter(is_array($a) ? $a : array(), 'md_recent'));
     $a[] = time();
