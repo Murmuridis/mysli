@@ -6,6 +6,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../update_ui.dart';
 import '../updater.dart';
+import '../web_password.dart';
 import '../widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -373,6 +374,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? 'Новая версия скачивается и ставится прямо отсюда'
               : 'Сейчас установлена $_ver'),
           onTap: () => checkForUpdate(context, manual: true),
+        ),
+        header('Страница на сайте'),
+        ListTile(
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('Сменить пароль страницы'),
+          subtitle: const Text('Пароль входа на веб-версию МурДень (murmuridis.ru). '
+              'На других устройствах придётся войти заново.'),
+          isThreeLine: true,
+          onTap: () => showChangeWebPassword(context),
         ),
         header('О приложении'),
         ListTile(
