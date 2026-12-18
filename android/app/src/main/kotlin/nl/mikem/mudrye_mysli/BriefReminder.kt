@@ -90,7 +90,7 @@ object BriefReminder {
             ch.description = "Каждое утро: погода, новости, факты, советы"
             nm.createNotificationChannel(ch)
         }
-        val text = "Доброе утро, Бася! Погода, новости, факты для разговора и мысль дня."
+        val text = "Доброе утро, Бася и Мурочка! Погода, новости, факты для разговора и мысль дня."
         val b = Reminders.newBuilder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_brief)
             .setContentTitle("МурДень: брифинг готов")

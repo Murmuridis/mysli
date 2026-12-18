@@ -214,12 +214,14 @@ class _BriefingScreenState extends State<BriefingScreen>
     return d == null ? '' : '${d.day} ${_months[d.month - 1]}';
   }
 
-  /// Приветствие всегда по имени: «Бася, …».
+  /// Приветствие всегда для двоих: «Бася и Мурочка, …».
   static String _greeting(Brief b) {
     final g = b.greeting.trim();
-    if (g.isEmpty) return 'Хорошего дня, Бася!';
-    if (g.contains('Бася')) return g;
-    return 'Бася, ${g[0].toLowerCase()}${g.substring(1)}';
+    if (g.isEmpty) return 'Хорошего дня, Бася и Мурочка!';
+    if (g.contains('Мурочка')) return g;
+    final rest = g.replaceFirst(RegExp(r'^Бася[,!]?\s*'), '');
+    if (rest.isEmpty) return 'Бася и Мурочка, доброе утро!';
+    return 'Бася и Мурочка, ${rest[0].toLowerCase()}${rest.substring(1)}';
   }
 
   static String _iso(DateTime d) =>
