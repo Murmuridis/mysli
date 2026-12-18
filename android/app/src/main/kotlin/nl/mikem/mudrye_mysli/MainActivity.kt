@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -105,6 +108,56 @@ class MainActivity : FlutterActivity() {
                                 result.success(true)
                             } catch (_: Exception) {
                                 result.success(false)
+                            }
+                        }
+                    }
+
+                    "appVersion" -> {
+                        try {
+                            val pi = packageManager.getPackageInfo(packageName, 0)
+                            val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode
+                            else @Suppress("DEPRECATION") pi.versionCode.toLong()
+                            result.success(mapOf("name" to (pi.versionName ?: ""), "code" to code))
+                        } catch (_: Exception) {
+                            result.success(null)
+                        }
+                    }
+
+                    // Папка для скачанного обновления (старые файлы удаляются).
+                    "updateDir" -> {
+                        try {
+                            val d = File(cacheDir, "updates")
+                            d.mkdirs()
+                            d.listFiles()?.forEach { it.delete() }
+                            result.success(d.absolutePath)
+                        } catch (_: Exception) {
+                            result.success(null)
+                        }
+                    }
+
+                    // ok | permission | error
+                    "installApk" -> {
+                        val f = File(call.arguments as? String ?: "")
+                        if (!f.exists()) {
+                            result.success("error")
+                        } else if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName")))
+                            } catch (_: Exception) {
+                            }
+                            result.success("permission")
+                        } else {
+                            try {
+                                val uri = FileProvider.getUriForFile(this, "$packageName.apk", f)
+                                val i = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(uri, "application/vnd.android.package-archive")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(i)
+                                result.success("ok")
+                            } catch (_: Exception) {
+                                result.success("error")
                             }
                         }
                     }

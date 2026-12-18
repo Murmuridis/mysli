@@ -13,6 +13,7 @@ import 'screens/settings.dart';
 import 'screens/sources.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'update_ui.dart';
 import 'widgets.dart';
 
 Future<void> main() async {
@@ -101,6 +102,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Store.instance.markVisit();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) autoCheckForUpdate(context);
+    });
   }
 
   @override

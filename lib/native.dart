@@ -51,6 +51,19 @@ class Native {
   static Future<bool> consumeAutoplay() async =>
       (await _call<bool>('consumeAutoplay')) ?? false;
 
+  // ---------- Обновление приложения ----------
+
+  /// Установленная версия: {name, code}.
+  static Future<Map<Object?, Object?>?> appVersion() =>
+      _call<Map<Object?, Object?>>('appVersion');
+
+  /// Пустая папка для скачанного APK.
+  static Future<String?> updateDir() => _call<String>('updateDir');
+
+  /// Открывает установщик Android: ok | permission | error.
+  static Future<String> installApk(String path) async =>
+      (await _call<String>('installApk', path)) ?? 'error';
+
   // ---------- Озвучка ----------
 
   static Future<void> speak(String text, {required bool russian}) =>

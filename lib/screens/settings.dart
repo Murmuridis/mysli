@@ -4,6 +4,8 @@ import '../daily.dart';
 import '../native.dart';
 import '../store.dart';
 import '../theme.dart';
+import '../update_ui.dart';
+import '../updater.dart';
 import '../widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -18,12 +20,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _count = 0;
   int _sources = 0;
   int _notes = 0;
+  String _ver = '';
 
   @override
   void initState() {
     super.initState();
     store.addListener(_rebuild);
     _counts();
+    Updater.current().then((v) {
+      if (v != null && mounted) setState(() => _ver = '${v.$1} (${v.$2})');
+    });
   }
 
   Future<void> _counts() async {
@@ -358,6 +364,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: const Text('Восстановить из копии'),
           subtitle: const Text('Например, на новом телефоне'),
           onTap: _restore,
+        ),
+        header('Обновление'),
+        ListTile(
+          leading: const Icon(Icons.system_update),
+          title: const Text('Проверить обновления'),
+          subtitle: Text(_ver.isEmpty
+              ? 'Новая версия скачивается и ставится прямо отсюда'
+              : 'Сейчас установлена $_ver'),
+          onTap: () => checkForUpdate(context, manual: true),
         ),
         header('О приложении'),
         ListTile(
