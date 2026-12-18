@@ -1,11 +1,11 @@
 <?php
-require __DIR__ . '/lib.php';
+require dirname(__FILE__) . '/lib.php';
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $d = md_load();
     if (!md_throttle_ok()) {
         $err = 'Слишком много попыток. Подождите 10 минут.';
-    } elseif ($d && password_verify((string)($_POST['password'] ?? ''), $d['hash'])) {
+    } elseif ($d && password_verify((isset($_POST['password']) ? (string)$_POST['password'] : ''), $d['hash'])) {
         md_set_cookie($d);
         header('Location: ./');
         exit;
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (md_ok_cookie()) {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-cache');
-    readfile(__DIR__ . '/index.html');
+    readfile(dirname(__FILE__) . '/index.html');
     exit;
 }
 header('Content-Type: text/html; charset=utf-8');

@@ -31,7 +31,7 @@ EOF
 # пароль создаём только один раз; дальше его меняют из приложения
 if [ ! -s "$AUTH" ]; then
   SECRET=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
-  printf '{"hash":"%s","secret":"%s"}' '$2b$10$W/NYqykd5QFBIlimR4ov4.q8lCCIBYWqheawalwfwNkOJ8X6QODxi' "$SECRET" > "$AUTH"
+  printf '{"hash":"%s","secret":"%s"}' '$2y$10$W/NYqykd5QFBIlimR4ov4.q8lCCIBYWqheawalwfwNkOJ8X6QODxi' "$SECRET" > "$AUTH"
   chmod 600 "$AUTH"
 fi
 rm -rf "$TMP"
