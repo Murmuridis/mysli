@@ -204,6 +204,7 @@ PROMPT = """Ты — редактор утреннего брифинга для
  "facts": [{{"for": "Мурочке" | "Коллегам" | "Всем", "title": "...", "text": "2–3 предложения", "hook": "фраза, чтобы начать разговор"}}],
  "tips": [{{"title": "...", "text": "2 предложения", "try": "что сделать сегодня"}}]
 }}
+Внутри строк JSON не используй прямые двойные кавычки (только «ёлочки») и переводы строк.
 В "news" ровно по одной новости на рубрику, в порядке nl, ru, avia (пропусти рубрику, если в ней нет материалов)."""
 
 
@@ -223,7 +224,7 @@ def ask_claude(prompt: str):
     if not key:
         log("Нет ANTHROPIC_API_KEY — беру запасной вариант")
         return None
-    for model in MODELS:
+    for model, attempt in [(m, n) for m in MODELS for n in range(3)]:
         body = json.dumps({
             "model": model, "max_tokens": 4000,
             "messages": [{"role": "user", "content": prompt}],
@@ -240,7 +241,7 @@ def ask_claude(prompt: str):
         except urllib.error.HTTPError as e:
             log(f"Claude {model}: HTTP {e.code} {e.read()[:300]!r}")
         except Exception as e:
-            log(f"Claude {model}: {e}")
+            log(f"Claude {model} (попытка {attempt + 1}): {e}")
     return None
 
 
