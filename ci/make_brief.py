@@ -241,7 +241,10 @@ def ask_gemini(prompt: str):
     except Exception as e:
         log(f"Gemini: список моделей не получен: {e}")
         models += ["gemini-flash-latest", "gemini-flash-lite-latest"]
+    dead = set()  # модели, которых нет (404), повторно не пробуем
     for model, attempt in [(m, n) for m in models for n in range(2)]:
+        if model in dead:
+            continue
         body = json.dumps({
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json",
@@ -258,6 +261,8 @@ def ask_gemini(prompt: str):
             return j
         except urllib.error.HTTPError as e:
             log(f"Gemini {model}: HTTP {e.code} {e.read()[:200]!r}")
+            if e.code in (400, 403, 404):
+                dead.add(model)
         except Exception as e:
             log(f"Gemini {model} (попытка {attempt + 1}): {e}")
     return None
