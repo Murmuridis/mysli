@@ -92,6 +92,6 @@ jobs:
           VER=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create latest mudrye-mysli.apk \
-            --title "Мудрые мысли $VER" \
+            --title "МурДень $VER" \
             --notes "Сборка ${GITHUB_SHA::7}. Скачать: https://github.com/${{ github.repository }}/releases/latest/download/mudrye-mysli.apk" \
             --latest

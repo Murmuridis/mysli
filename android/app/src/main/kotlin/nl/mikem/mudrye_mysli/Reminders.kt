@@ -172,7 +172,7 @@ object Reminders {
             .setStyle(Notification.BigTextStyle().bigText(big))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
-        if (Build.VERSION.SDK_INT >= 21) builder.setColor(0xFF1F4E5F.toInt())
+        if (Build.VERSION.SDK_INT >= 21) builder.setColor(0xFFA6492B.toInt())
         try {
             nm.notify(NOTIFICATION_ID + slot, builder.build())
         } catch (_: SecurityException) {
@@ -200,6 +200,7 @@ class ReminderReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Reminders.schedule(context)
+        BriefReminder.schedule(context)
         QuoteWidget.updateAll(context)
     }
 }

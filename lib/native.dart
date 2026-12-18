@@ -47,6 +47,10 @@ class Native {
   static Future<Map<Object?, Object?>?> location({bool ask = false}) =>
       _call<Map<Object?, Object?>>('location', ask);
 
+  /// Приложение запущено из уведомления брифинга с просьбой «читать вслух».
+  static Future<bool> consumeAutoplay() async =>
+      (await _call<bool>('consumeAutoplay')) ?? false;
+
   // ---------- Озвучка ----------
 
   static Future<void> speak(String text, {required bool russian}) =>
@@ -178,4 +182,18 @@ class Reminder {
 
   static String _key(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
+/// Утреннее напоминание о брифинге. По умолчанию включено на 07:00.
+/// Настройки: brief_on (0/1), brief_time (минуты от полуночи),
+/// brief_auto (0/1 — читать вслух сразу при нажатии на уведомление).
+class BriefReminder {
+  static bool get enabled => Store.instance.setting('brief_on', '1') == '1';
+  static bool get auto => Store.instance.setting('brief_auto', '0') == '1';
+  static int get minute =>
+      (int.tryParse(Store.instance.setting('brief_time', '420')) ?? 420)
+          .clamp(0, 24 * 60 - 1);
+
+  static Future<void> sync() => Native._call<void>('scheduleBrief',
+      {'on': enabled, 'minute': minute, 'auto': auto});
 }

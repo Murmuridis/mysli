@@ -396,7 +396,7 @@ Future<bool> chooseWidget(BuildContext context) async {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         duration: const Duration(seconds: 6),
         content: Text('Добавьте вручную: долгое нажатие на рабочий стол → '
-            'Виджеты → «Мудрые мысли» → «Мысль дня · $name».')));
+            'Виджеты → «МурДень» → «Мысль дня · $name».')));
   }
   return ok;
 }

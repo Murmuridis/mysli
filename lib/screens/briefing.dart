@@ -12,9 +12,7 @@ import '../widgets.dart';
 /// Утренний брифинг: погода, три новости, три факта для разговора,
 /// три совета психолога и мысль дня из этого же приложения.
 class BriefingScreen extends StatefulWidget {
-  /// Открыть вкладку «Сегодня» с мыслью дня.
-  final VoidCallback? onOpenQuote;
-  const BriefingScreen({super.key, this.onOpenQuote});
+  const BriefingScreen({super.key});
 
   @override
   State<BriefingScreen> createState() => _BriefingScreenState();
@@ -22,7 +20,8 @@ class BriefingScreen extends StatefulWidget {
 
 enum _WState { loading, needPermission, error, ready }
 
-class _BriefingScreenState extends State<BriefingScreen> {
+class _BriefingScreenState extends State<BriefingScreen>
+    with WidgetsBindingObserver {
   Brief? _brief;
   bool _loading = true;
   String? _date; // null — свежий выпуск
@@ -38,11 +37,38 @@ class _BriefingScreenState extends State<BriefingScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAll();
+    WidgetsBinding.instance.addObserver(this);
+    _loadAll().then((_) => _maybeAutoplay());
+    _askNotificationsOnce();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Открыли из уведомления (кнопка «Слушать» или нажатие при включённом
+    // автоматическом чтении) — освежить выпуск и сразу читать вслух.
+    if (state == AppLifecycleState.resumed) {
+      _loadAll().then((_) => _maybeAutoplay());
+    }
+  }
+
+  Future<void> _maybeAutoplay() async {
+    if (!await Native.consumeAutoplay() || !mounted || _speaking) return;
+    if (_brief != null) await _toggleSpeak();
+  }
+
+  /// Утреннее напоминание включено по умолчанию: один раз попросить
+  /// разрешение на уведомления.
+  Future<void> _askNotificationsOnce() async {
+    final st = Store.instance;
+    if (!BriefReminder.enabled || st.setting('brief_perm_asked') == '1') return;
+    await st.setSetting('brief_perm_asked', '1');
+    await Native.requestNotificationPermission();
+    await BriefReminder.sync();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _speakTimer?.cancel();
     if (_speaking) Native.speakStop();
     super.dispose();
@@ -94,12 +120,12 @@ class _BriefingScreenState extends State<BriefingScreen> {
   String _spokenText(Brief b) {
     final parts = <String>[
       [b.weekday, _human(b.date)].where((s) => s.isNotEmpty).join(', '),
-      if (b.greeting.isNotEmpty) b.greeting,
+      _greeting(b),
       if (_weather != null && _date == null) _weather!.spoken,
       'Главные новости.',
       for (final n in b.news) '${n.cat}. ${n.title}. ${n.text}',
       'Факты для разговора.',
-      for (final f in b.facts) '${f.forWhom}. ${f.title}. ${f.text}',
+      for (final f in b.facts) '${f.forWhom == 'Жене' ? 'Мурочке' : f.forWhom}. ${f.title}. ${f.text}',
       'Советы психолога.',
       for (var i = 0; i < b.tips.length; i++)
         '${i + 1}. ${b.tips[i].title}. ${b.tips[i].text} Сегодня: ${b.tips[i].todo}',
@@ -166,7 +192,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
             )
           else ...[
             _section('3', 'главные новости', scheme),
-            for (final n in b.news) _newsCard(n, scheme),
+            for (final n in b.news) _NewsTile(n),
             _section('3', 'факта для разговора', scheme),
             for (final f in b.facts) _factCard(f, scheme),
             _section('3', 'совета психолога', scheme),
@@ -186,6 +212,14 @@ class _BriefingScreenState extends State<BriefingScreen> {
   static String _human(String iso) {
     final d = DateTime.tryParse(iso);
     return d == null ? '' : '${d.day} ${_months[d.month - 1]}';
+  }
+
+  /// Приветствие всегда по имени: «Бася, …».
+  static String _greeting(Brief b) {
+    final g = b.greeting.trim();
+    if (g.isEmpty) return 'Хорошего дня, Бася!';
+    if (g.contains('Бася')) return g;
+    return 'Бася, ${g[0].toLowerCase()}${g.substring(1)}';
   }
 
   static String _iso(DateTime d) =>
@@ -215,7 +249,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
                     color: scheme.primary,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(b == null ? 'Доброе утро' : _human(b.date),
+            Text(b == null ? 'МурДень' : _human(b.date),
                 style: const TextStyle(
                     fontFamily: quoteFont,
                     fontSize: 30,
@@ -228,10 +262,10 @@ class _BriefingScreenState extends State<BriefingScreen> {
           icon: const Icon(Icons.chevron_right),
         ),
       ]),
-      if (b != null && b.greeting.isNotEmpty)
+      if (b != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-          child: Text(b.greeting,
+          child: Text(_greeting(b),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontStyle: FontStyle.italic,
@@ -389,32 +423,6 @@ class _BriefingScreenState extends State<BriefingScreen> {
     }
   }
 
-  Widget _newsCard(NewsItem n, ColorScheme scheme) => _card(Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _label(n.cat, scheme),
-          const SizedBox(height: 4),
-          Text(n.title, style: _title),
-          const SizedBox(height: 6),
-          if (n.text.isNotEmpty) Text(n.text, style: _body),
-          if (n.why.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(n.why,
-                  style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant)),
-            ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: n.url.isEmpty ? null : () => Native.openUrl(n.url),
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: Text(n.source),
-            ),
-          ),
-        ],
-      ));
-
   Widget _factCard(Fact f, ColorScheme scheme) => _card(Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -424,7 +432,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
               color: scheme.secondary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text(f.forWhom.toUpperCase(),
+            child: Text((f.forWhom == 'Жене' ? 'Мурочке' : f.forWhom).toUpperCase(),
                 style: TextStyle(
                     fontSize: 11.5,
                     letterSpacing: 1,
@@ -513,10 +521,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
               const SizedBox(height: 14),
               QuoteText(quote: q, fontSize: 20),
               const SizedBox(height: 6),
-              if (widget.onOpenQuote != null)
-                TextButton(
-                    onPressed: widget.onOpenQuote,
-                    child: const Text('Открыть в «Сегодня»')),
+              QuoteActions(quote: q, onChanged: _loadQuote),
             ]),
           ),
         ),
@@ -534,6 +539,96 @@ class _BriefingScreenState extends State<BriefingScreen> {
         [when, if (!b.ai) 'без ИИ, из запаса'].where((s) => s.isNotEmpty).join(' · '),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
+/// Новость одной строкой: заголовок, под ним источник. По нажатию
+/// раскрывается пересказ и ссылка на источник.
+class _NewsTile extends StatefulWidget {
+  final NewsItem n;
+  const _NewsTile(this.n);
+
+  @override
+  State<_NewsTile> createState() => _NewsTileState();
+}
+
+class _NewsTileState extends State<_NewsTile> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final n = widget.n;
+    final muted = TextStyle(fontSize: 13, color: scheme.onSurfaceVariant);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _open = !_open),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 180),
+            alignment: Alignment.topCenter,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(n.title,
+                              maxLines: _open ? 3 : 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.3)),
+                          const SizedBox(height: 2),
+                          Text(n.source, style: muted),
+                        ]),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 180),
+                    child: Icon(Icons.expand_more,
+                        color: _open ? scheme.primary : scheme.onSurfaceVariant),
+                  ),
+                ]),
+              ),
+              if (_open) ...[
+                const Divider(height: 18),
+                if (n.text.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(n.text,
+                        style: const TextStyle(fontSize: 15.5, height: 1.4)),
+                  ),
+                if (n.why.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, right: 6),
+                    child: Text(n.why,
+                        style: TextStyle(
+                            fontSize: 14, color: scheme.onSurfaceVariant)),
+                  ),
+                if (n.url.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => Native.openUrl(n.url),
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: Text('Читать у источника: ${n.source}'),
+                    ),
+                  ),
+              ],
+            ]),
+          ),
+        ),
       ),
     );
   }

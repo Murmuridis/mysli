@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Чашка с паром для значка в строке уведомлений -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,11h11v3.5a4,4 0 0,1 -4,4h-3a4,4 0 0,1 -4,-4zM16,12h1.2a2,2 0 0,1 0,4H16" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M8,3.5c-1.4,1.4 1.4,2.2 0,3.6M12,3c-1.4,1.4 1.4,2.2 0,3.6" />
+</vector>

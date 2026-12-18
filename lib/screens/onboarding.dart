@@ -56,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             Center(child: QuoteMark(size: 56, color: scheme.secondary)),
             const SizedBox(height: 18),
-            Text('Мудрые мысли',
+            Text('МурДень',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: quoteFont,

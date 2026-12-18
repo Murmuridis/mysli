@@ -84,7 +84,7 @@ open class QuoteWidget : AppWidgetProvider() {
             if (mgr != null && layout != R.layout.quote_widget) squareInsets(ctx, mgr, id, v)
             val q = Reminders.quoteFor(ctx, 0)
             val text = q?.first?.takeIf { it.isNotEmpty() }
-                ?: "Откройте «Мудрые мысли», чтобы увидеть мысль дня."
+                ?: "Откройте «МурДень», чтобы увидеть мысль дня."
             val author = q?.second ?: ""
             v.setTextViewText(R.id.widget_text, text)
             v.setTextViewText(R.id.widget_author, if (author.isEmpty()) "" else "— $author")

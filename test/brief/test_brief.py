@@ -33,7 +33,7 @@ def fake(p):
             "tips": [{"title": f"С{i}", "text": "т", "try": "д"} for i in range(3)]}
 mb.ask_claude = fake
 b, h = mb.build(day, FIX)
-assert b["ai"] and b["greeting"] == "Хорошего утра!"
+assert b["ai"] and b["greeting"] == "Бася, хорошего утра!"
 cats = [n["cat"] for n in b["news"]]
 assert cats == ["nl", "ru", "avia"], cats          # ru добран заголовком из ленты
 assert b["news"][0]["url"] == "https://example.org/1"

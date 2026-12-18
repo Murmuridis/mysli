@@ -145,12 +145,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final allowed = await Native.requestNotificationPermission();
       if (!allowed && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Разрешите уведомления для «Мудрых мыслей» '
+            content: Text('Разрешите уведомления для «МурДня» '
                 'в настройках телефона, иначе напоминание не появится.')));
       }
     }
     await store.setSetting('reminder_on', on ? '1' : '0');
     await Reminder.sync();
+  }
+
+  Future<void> _setBrief(bool on) async {
+    if (on) {
+      final allowed = await Native.requestNotificationPermission();
+      if (!allowed && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Разрешите уведомления для «МурДня» '
+                'в настройках телефона, иначе напоминание не появится.')));
+      }
+    }
+    await store.setSetting('brief_on', on ? '1' : '0');
+    await BriefReminder.sync();
+  }
+
+  Future<void> _setBriefAuto(bool on) async {
+    await store.setSetting('brief_auto', on ? '1' : '0');
+    await BriefReminder.sync();
+  }
+
+  Future<void> _pickBriefTime() async {
+    final cur = BriefReminder.minute;
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: cur ~/ 60, minute: cur % 60),
+      helpText: 'Время брифинга',
+    );
+    if (t == null) return;
+    await store.setSetting('brief_time', '${t.hour * 60 + t.minute}');
+    await BriefReminder.sync();
   }
 
   /// Изменить время [index] (или добавить новое, если index == null).
@@ -230,31 +260,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('До трёх в день'),
             onTap: Reminder.enabled ? () => _pickTime(null) : null,
           ),
-        header('Брифинг'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(
-                  value: 'brief',
-                  icon: Icon(Icons.coffee_outlined),
-                  label: Text('Брифинг')),
-              ButtonSegment(
-                  value: 'quote',
-                  icon: Icon(Icons.wb_sunny_outlined),
-                  label: Text('Мысль дня')),
-            ],
-            selected: {store.setting('start_tab', 'brief')},
-            onSelectionChanged: (v) => store.setSetting('start_tab', v.first),
-          ),
+        header('Утренний брифинг'),
+        SwitchListTile(
+          title: const Text('Напоминать о брифинге'),
+          subtitle: const Text('Каждое утро: погода, новости, факты, советы '
+              'психолога и мысль дня'),
+          value: BriefReminder.enabled,
+          onChanged: _setBrief,
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-          child: Text(
-            'Что открывать при запуске приложения. Брифинг собирается каждое '
-            'утро около 5–6 часов: погода, новости, факты, советы психолога.',
-            style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
-          ),
+        ListTile(
+          enabled: BriefReminder.enabled,
+          leading: const Icon(Icons.schedule),
+          title: const Text('Время брифинга'),
+          onTap: BriefReminder.enabled ? _pickBriefTime : null,
+          trailing: Text(Reminder.fmt(BriefReminder.minute),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        ),
+        SwitchListTile(
+          title: const Text('Читать вслух сразу'),
+          subtitle: const Text('Нажали на уведомление — брифинг открывается и '
+              'начинает читаться. В самом уведомлении всегда есть кнопка '
+              '«Слушать».'),
+          value: BriefReminder.auto,
+          onChanged: BriefReminder.enabled ? _setBriefAuto : null,
         ),
         header('Язык мыслей'),
         Padding(
@@ -334,7 +362,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         header('О приложении'),
         ListTile(
           leading: const QuoteMark(size: 24),
-          title: const Text('Мудрые мысли'),
+          title: const Text('МурДень'),
           subtitle: Text('В базе ${pluralThoughts(_count)}, источников и '
               'ссылок: $_sources, записей в дневнике: $_notes. '
               'Дней подряд: ${store.streak} (рекорд — ${store.bestStreak}). '

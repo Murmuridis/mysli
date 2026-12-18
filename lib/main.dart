@@ -11,7 +11,6 @@ import 'screens/onboarding.dart';
 import 'screens/quotes.dart';
 import 'screens/settings.dart';
 import 'screens/sources.dart';
-import 'screens/today.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -21,6 +20,7 @@ Future<void> main() async {
   await Store.instance.open();
   Store.instance.addListener(Reminder.syncSoon);
   Reminder.sync();
+  BriefReminder.sync();
   runApp(const MysliApp());
 }
 
@@ -38,7 +38,7 @@ class MysliApp extends StatelessWidget {
           _ => ThemeMode.system,
         };
         return MaterialApp(
-          title: 'Мудрые мысли',
+          title: 'МурДень',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
@@ -85,13 +85,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  // При запуске — брифинг или мысль дня (Настройки → Брифинг).
-  late int _tab = Store.instance.setting('start_tab', 'brief') == 'quote' ? 1 : 0;
+  int _tab = 0;
   int _mine = 0; // 0 — избранное, 1 — дневник
 
   static const _titles = [
-    'Брифинг',
-    'Мудрые мысли',
+    'МурДень',
     'Лента',
     'Обзор',
     'Моё',
@@ -119,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       setState(() {});
       Store.instance.markVisit();
       Reminder.sync();
+      BriefReminder.sync();
     }
   }
 
@@ -126,11 +125,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final body = switch (_tab) {
-      0 => BriefingScreen(onOpenQuote: () => setState(() => _tab = 1)),
-      1 => const TodayScreen(),
-      2 => const FeedScreen(),
-      3 => const BrowseScreen(),
-      4 => Column(children: [
+      0 => const BriefingScreen(),
+      1 => const FeedScreen(),
+      2 => const BrowseScreen(),
+      3 => Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SegmentedButton<int>(
@@ -172,12 +170,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       body: body,
       floatingActionButton: switch (_tab) {
-        4 when _mine == 0 => FloatingActionButton(
+        3 when _mine == 0 => FloatingActionButton(
             tooltip: 'Добавить свою мысль',
             onPressed: () => editQuote(context),
             child: const Icon(Icons.add),
           ),
-        5 => FloatingActionButton.extended(
+        4 => FloatingActionButton.extended(
             onPressed: () async {
               final id = await editSource(context);
               if (id != null && context.mounted) {
@@ -197,7 +195,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onSelect: (i) => setState(() => _tab = i),
         items: const [
           NavItem(Icons.coffee_outlined, Icons.coffee, 'Брифинг'),
-          NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny, 'Сегодня'),
           NavItem(Icons.swipe_up_outlined, Icons.swipe_up, 'Лента'),
           NavItem(Icons.explore_outlined, Icons.explore, 'Обзор'),
           NavItem(Icons.bookmark_border, Icons.bookmark, 'Моё'),

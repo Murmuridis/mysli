@@ -48,7 +48,7 @@ function render() {
   $('weekday').textContent = b.weekday || 'Брифинг';
   $('date').textContent = humanDate(b.date);
   $('greeting').textContent = b.greeting || '';
-  document.title = `Брифинг · ${humanDate(b.date)}`;
+  document.title = `МурДень · ${humanDate(b.date)}`;
   const stale = $('stale');
   stale.hidden = isToday || !!viewing;
   if (!isToday && !viewing) stale.textContent = 'Свежий выпуск ещё готовится — пока показан вчерашний.';
@@ -64,7 +64,7 @@ function render() {
 
   $('facts').innerHTML = (b.facts || []).map((f, i) => `
     <article class="card fact">
-      <span class="who">${esc(f.for)}</span>
+      <span class="who">${esc(f.for === 'Жене' ? 'Мурочке' : f.for)}</span>
       <h3>${esc(f.title)}</h3>
       <p>${esc(f.text)}</p>
       ${f.hook ? `<p class="hook">«${esc(f.hook.replace(/^«|»$/g, ''))}»</p>` : ''}

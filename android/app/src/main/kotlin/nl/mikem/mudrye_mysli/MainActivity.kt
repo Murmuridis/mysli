@@ -20,6 +20,26 @@ class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
     private var pendingLocation: MethodChannel.Result? = null
 
+    /** Запуск из уведомления брифинга: сразу читать вслух. */
+    private var autoplay = false
+
+    private fun readIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(BriefReminder.EXTRA_AUTOPLAY, false) == true) {
+            autoplay = true
+            intent.removeExtra(BriefReminder.EXTRA_AUTOPLAY)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        readIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readIntent(intent)
+    }
+
     /** Ожидание ответа от системного окна выбора/сохранения файла. */
     private var pendingActivity: MethodChannel.Result? = null
     private var pendingKind = ""
@@ -128,6 +148,25 @@ class MainActivity : FlutterActivity() {
                         } else {
                             result.success(null)
                         }
+                    }
+
+                    // Утреннее напоминание о брифинге: {on, minute, auto}.
+                    "scheduleBrief" -> {
+                        val a = call.arguments as? Map<*, *>
+                        BriefReminder.save(
+                            this,
+                            a?.get("on") == true,
+                            (a?.get("minute") as? Number)?.toInt() ?: 420,
+                            a?.get("auto") == true
+                        )
+                        result.success(null)
+                    }
+
+                    // Запущены из уведомления с «читать вслух»? Флаг сбрасывается.
+                    "consumeAutoplay" -> {
+                        val v = autoplay
+                        autoplay = false
+                        result.success(v)
                     }
 
                     "saveQuotes" -> {
