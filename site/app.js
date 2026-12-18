@@ -22,6 +22,10 @@ function humanDate(iso) {
 }
 
 /* ------------------------------------------------------------ брифинг */
+// Где лежат выпуски: по умолчанию рядом со страницей (GitHub Pages);
+// на своём хостинге config.js указывает на GitHub.
+const DATA = window.MURDEN_DATA || 'data/';
+
 async function getJSON(url) {
   const r = await fetch(url, { cache: 'no-cache' });
   if (!r.ok) throw new Error(r.status);
@@ -30,9 +34,9 @@ async function getJSON(url) {
 
 async function loadBrief() {
   const want = new URLSearchParams(location.search).get('d');
-  try { days = await getJSON('data/days.json'); } catch (e) { days = []; }
+  try { days = await getJSON(DATA + 'days.json'); } catch (e) { days = []; }
   try {
-    brief = await getJSON(want ? `data/archive/${want}.json` : 'data/today.json');
+    brief = await getJSON(want ? `${DATA}archive/${want}.json` : DATA + 'today.json');
   } catch (e) {
     $('news').innerHTML = '<div class="skeleton">Выпуск пока не собран. Первый появится после утреннего запуска.</div>';
     return;
