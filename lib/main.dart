@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'native.dart';
+import 'screens/briefing.dart';
 import 'screens/browse.dart';
 import 'screens/edit.dart';
 import 'screens/feed.dart';
@@ -84,10 +85,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  int _tab = 0;
+  // При запуске — брифинг или мысль дня (Настройки → Брифинг).
+  late int _tab = Store.instance.setting('start_tab', 'brief') == 'quote' ? 1 : 0;
   int _mine = 0; // 0 — избранное, 1 — дневник
 
   static const _titles = [
+    'Брифинг',
     'Мудрые мысли',
     'Лента',
     'Обзор',
@@ -123,10 +126,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final body = switch (_tab) {
-      0 => const TodayScreen(),
-      1 => const FeedScreen(),
-      2 => const BrowseScreen(),
-      3 => Column(children: [
+      0 => BriefingScreen(onOpenQuote: () => setState(() => _tab = 1)),
+      1 => const TodayScreen(),
+      2 => const FeedScreen(),
+      3 => const BrowseScreen(),
+      4 => Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SegmentedButton<int>(
@@ -168,12 +172,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       body: body,
       floatingActionButton: switch (_tab) {
-        3 when _mine == 0 => FloatingActionButton(
+        4 when _mine == 0 => FloatingActionButton(
             tooltip: 'Добавить свою мысль',
             onPressed: () => editQuote(context),
             child: const Icon(Icons.add),
           ),
-        4 => FloatingActionButton.extended(
+        5 => FloatingActionButton.extended(
             onPressed: () async {
               final id = await editSource(context);
               if (id != null && context.mounted) {
@@ -192,6 +196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         selected: _tab,
         onSelect: (i) => setState(() => _tab = i),
         items: const [
+          NavItem(Icons.coffee_outlined, Icons.coffee, 'Брифинг'),
           NavItem(Icons.wb_sunny_outlined, Icons.wb_sunny, 'Сегодня'),
           NavItem(Icons.swipe_up_outlined, Icons.swipe_up, 'Лента'),
           NavItem(Icons.explore_outlined, Icons.explore, 'Обзор'),

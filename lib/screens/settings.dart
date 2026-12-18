@@ -230,6 +230,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('До трёх в день'),
             onTap: Reminder.enabled ? () => _pickTime(null) : null,
           ),
+        header('Брифинг'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(
+                  value: 'brief',
+                  icon: Icon(Icons.coffee_outlined),
+                  label: Text('Брифинг')),
+              ButtonSegment(
+                  value: 'quote',
+                  icon: Icon(Icons.wb_sunny_outlined),
+                  label: Text('Мысль дня')),
+            ],
+            selected: {store.setting('start_tab', 'brief')},
+            onSelectionChanged: (v) => store.setSetting('start_tab', v.first),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: Text(
+            'Что открывать при запуске приложения. Брифинг собирается каждое '
+            'утро около 5–6 часов: погода, новости, факты, советы психолога.',
+            style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+          ),
+        ),
         header('Язык мыслей'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

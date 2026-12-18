@@ -20,3 +20,5 @@ android/gradle/wrapper/gradle-wrapper.jar
 android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
 slovo-startsa.apk
+
+__pycache__/

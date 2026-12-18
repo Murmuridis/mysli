@@ -1,0 +1,80 @@
+name: Утренний брифинг
+
+# Каждое утро собирает выпуск в папку briefing/ (её читает вкладка «Брифинг»
+# в приложении) и выкладывает веб-версию на GitHub Pages.
+on:
+  schedule:
+    # Время в UTC: 04:05 = 05:05 зимой и 06:05 летом по Амстердаму.
+    # Второй запуск — на случай, если GitHub пропустил первый; если выпуск
+    # уже есть, он ничего не пересобирает.
+    - cron: "5 4 * * *"
+    - cron: "5 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Пересобрать сегодняшний выпуск заново"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Собрать выпуск
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRIEF_MODEL: ${{ vars.BRIEF_MODEL }}
+        run: python3 ci/make_brief.py ${{ inputs.force && '--force' || '' }}
+
+      # Коммит от github-actions не запускает сборку APK.
+      - name: Сохранить выпуск в репозитории
+        run: |
+          git config user.name "brifing-bot"
+          git config user.email "brifing-bot@users.noreply.github.com"
+          git add briefing
+          if git diff --cached --quiet; then echo "Изменений нет"; exit 0; fi
+          git commit -m "Брифинг $(TZ=Europe/Amsterdam date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Подготовить веб-версию
+        run: |
+          rm -rf site/data && cp -r briefing site/data && rm -f site/data/history.json
+
+      - name: Веб-версия на GitHub Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
+        with:
+          path: site
+
+      - name: Выложить
+        if: steps.pages.outcome == 'success'
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Итог
+        run: |
+          if [ "${{ steps.pages.outcome }}" = "success" ]; then
+            echo "### Веб-версия: ${{ steps.deploy.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::GitHub Pages не включены: Settings → Pages → Source: GitHub Actions"
+          fi

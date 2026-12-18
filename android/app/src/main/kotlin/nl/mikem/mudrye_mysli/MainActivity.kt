@@ -18,6 +18,7 @@ import io.flutter.plugin.common.MethodChannel
  */
 class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
+    private var pendingLocation: MethodChannel.Result? = null
 
     /** Ожидание ответа от системного окна выбора/сохранения файла. */
     private var pendingActivity: MethodChannel.Result? = null
@@ -113,6 +114,19 @@ class MainActivity : FlutterActivity() {
                             requestPermissions(arrayOf(PERMISSION), REQUEST_CODE)
                         } else {
                             result.success(Reminders.notificationsAllowed(this))
+                        }
+                    }
+
+                    // Примерное местоположение для погоды в «Брифинге»: {lat, lon, place} или null.
+                    "location" -> {
+                        if (checkSelfPermission(LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                            Locator.find(this) { result.success(it) }
+                        } else if (call.arguments == true) {
+                            pendingLocation?.success(null)
+                            pendingLocation = result
+                            requestPermissions(arrayOf(LOCATION), REQ_LOCATION)
+                        } else {
+                            result.success(null)
                         }
                     }
 
@@ -233,11 +247,22 @@ class MainActivity : FlutterActivity() {
             pendingPermission?.success(granted)
             pendingPermission = null
         }
+        if (requestCode == REQ_LOCATION) {
+            val r = pendingLocation ?: return
+            pendingLocation = null
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Locator.find(this) { r.success(it) }
+            } else {
+                r.success(null)
+            }
+        }
     }
 
     companion object {
         private const val PERMISSION = "android.permission.POST_NOTIFICATIONS"
         private const val REQUEST_CODE = 4711
         private const val REQ_DOC = 4802
+        private const val LOCATION = "android.permission.ACCESS_COARSE_LOCATION"
+        private const val REQ_LOCATION = 4903
     }
 }

@@ -2,6 +2,8 @@
 
     <!-- Ссылки на книги и сайты -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Погода в «Брифинге»: примерное местоположение (район, без точного GPS) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Ежедневное напоминание -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

@@ -3,6 +3,15 @@ name: Собрать APK
 on:
   push:
     branches: [main, master]
+    # Выпуски брифинга и веб-версия APK не меняют — не пересобирать.
+    paths-ignore:
+      - "briefing/**"
+      - "site/**"
+      - "ci/make_brief.py"
+      - "ci/feeds.json"
+      - "ci/fallback.json"
+      - "test/brief/**"
+      - ".github/workflows/brief.yml"
   workflow_dispatch:
 
 permissions:

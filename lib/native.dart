@@ -40,6 +40,13 @@ class Native {
   static Future<bool> notificationsEnabled() async =>
       (await _call<bool>('notificationsEnabled')) ?? false;
 
+  // ---------- Местоположение (погода в «Брифинге») ----------
+
+  /// Примерное местоположение: {lat, lon, place} или null.
+  /// ask — можно ли показать системный запрос разрешения.
+  static Future<Map<Object?, Object?>?> location({bool ask = false}) =>
+      _call<Map<Object?, Object?>>('location', ask);
+
   // ---------- Озвучка ----------
 
   static Future<void> speak(String text, {required bool russian}) =>

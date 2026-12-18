@@ -10,6 +10,8 @@ object Speaker {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var pending: Pair<String, Boolean>? = null
+    @Volatile
+    private var lastId = "q0"
 
     /** stopped | speaking | no_voice */
     @Volatile
@@ -29,7 +31,7 @@ object Speaker {
                 }
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) { state = "speaking" }
-                    override fun onDone(id: String?) { state = "stopped" }
+                    override fun onDone(id: String?) { if (id == lastId) state = "stopped" }
                     @Deprecated("Deprecated in Java")
                     override fun onError(id: String?) { state = "stopped" }
                 })
@@ -55,7 +57,13 @@ object Speaker {
         }
         t.setSpeechRate(0.92f)
         state = "speaking"
-        t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "quote")
+        // Длинный текст (брифинг) — по абзацам: у синтезатора есть предел длины.
+        val max = (TextToSpeech.getMaxSpeechInputLength() - 100).coerceAtLeast(500)
+        val parts = text.split("\n\n").flatMap { it.chunked(max) }.filter { it.isNotBlank() }
+        lastId = "q${parts.size - 1}"
+        parts.forEachIndexed { i, p ->
+            t.speak(p, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "q$i")
+        }
     }
 
     fun stop() {

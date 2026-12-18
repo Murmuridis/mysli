@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Брифинг</title>
+<meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header class="mast">
+    <div class="mast-top">
+      <span class="kicker" id="weekday">Брифинг</span>
+      <button class="icon-btn" id="speak" aria-label="Прочитать вслух" title="Прочитать вслух">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      </button>
+    </div>
+    <h1 id="date">Доброе утро</h1>
+    <p class="greeting" id="greeting"></p>
+    <p class="stale" id="stale" hidden></p>
+  </header>
+
+  <section class="card weather" id="weather" aria-live="polite">
+    <div class="w-loading">Определяю, где вы…</div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> главные новости</h2>
+    <div id="news" class="stack"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> факта для разговора</h2>
+    <div id="facts" class="stack"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> совета психолога</h2>
+    <div id="tips" class="stack"></div>
+  </section>
+
+  <section class="quote" id="quote"></section>
+
+  <footer>
+    <nav class="days">
+      <button id="prev" class="link-btn">← предыдущий</button>
+      <button id="todayBtn" class="link-btn" hidden>сегодня</button>
+      <button id="next" class="link-btn">следующий →</button>
+    </nav>
+    <p class="meta" id="meta"></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
