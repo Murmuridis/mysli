@@ -3,26 +3,52 @@
   "nl": {
     "title": "Нидерланды",
     "feeds": [
-      {"name": "NOS", "url": "https://feeds.nos.nl/nosnieuwsalgemeen"},
-      {"name": "NOS Binnenland", "url": "https://feeds.nos.nl/nosnieuwsbinnenland"},
-      {"name": "NOS Economie", "url": "https://feeds.nos.nl/nosnieuwseconomie"}
+      {
+        "name": "NOS",
+        "url": "https://feeds.nos.nl/nosnieuwsalgemeen"
+      },
+      {
+        "name": "NOS Binnenland",
+        "url": "https://feeds.nos.nl/nosnieuwsbinnenland"
+      },
+      {
+        "name": "NOS Economie",
+        "url": "https://feeds.nos.nl/nosnieuwseconomie"
+      }
     ]
   },
   "ru": {
     "title": "Россия",
     "feeds": [
-      {"name": "Интерфакс", "url": "https://www.interfax.ru/rss.asp"},
-      {"name": "РБК", "url": "https://rssexport.rbc.ru/rbcnews/news/30/full.rss"},
-      {"name": "BBC Русская служба", "url": "https://feeds.bbci.co.uk/russian/rss.xml"}
+      {
+        "name": "Интерфакс",
+        "url": "https://www.interfax.ru/rss.asp"
+      },
+      {
+        "name": "РБК",
+        "url": "https://rssexport.rbc.ru/rbcnews/news/30/full.rss"
+      },
+      {
+        "name": "BBC Русская служба",
+        "url": "https://feeds.bbci.co.uk/russian/rss.xml"
+      }
     ]
   },
   "avia": {
     "title": "Авиация и аэропорты",
     "feeds": [
-      {"name": "International Airport Review", "url": "https://www.internationalairportreview.com/feed/"},
-      {"name": "Passenger Terminal Today", "url": "https://www.passengerterminaltoday.com/feed/"},
-      {"name": "Simple Flying", "url": "https://simpleflying.com/feed/"},
-      {"name": "Airport Technology", "url": "https://www.airport-technology.com/feed/"}
+      {
+        "name": "Passenger Terminal Today",
+        "url": "https://www.passengerterminaltoday.com/feed/"
+      },
+      {
+        "name": "Simple Flying",
+        "url": "https://simpleflying.com/feed/"
+      },
+      {
+        "name": "Airport Technology",
+        "url": "https://www.airport-technology.com/feed/"
+      }
     ]
   }
 }
