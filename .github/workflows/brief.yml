@@ -37,6 +37,7 @@ jobs:
 
       - name: Собрать выпуск
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEF_MODEL: ${{ vars.BRIEF_MODEL }}
         run: python3 ci/make_brief.py ${{ inputs.force && '--force' || '' }}

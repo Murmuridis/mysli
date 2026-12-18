@@ -9,7 +9,7 @@
 4. Пишет briefing/today.json, архив briefing/archive/ГГГГ-ММ-ДД.json
    и список дней briefing/days.json.
 
-Если ключа ANTHROPIC_API_KEY нет или API не ответил, брифинг всё равно
+Если нет ни GEMINI_API_KEY (бесплатно), ни ANTHROPIC_API_KEY (платно) или API не ответил, брифинг всё равно
 собирается: новости — заголовками из лент, факты и советы — из ci/fallback.json.
 
 Погода в брифинг не входит: страница берёт её сама по GPS телефона.
@@ -219,10 +219,59 @@ def news_block(news: dict) -> str:
     return "\n".join(lines)
 
 
+def ask_gemini(prompt: str):
+    """Бесплатный вариант: Google Gemini API (ключ GEMINI_API_KEY из Google AI Studio)."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return None
+    base = "https://generativelanguage.googleapis.com/v1beta"
+    hdr = {"x-goog-api-key": key, "content-type": "application/json"}
+    models = [m for m in [os.environ.get("GEMINI_MODEL")] if m]
+    try:  # какие модели доступны сейчас: названия у Google меняются
+        req = urllib.request.Request(f"{base}/models?pageSize=200", headers=hdr)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            found = json.loads(r.read()).get("models", [])
+        names = [m["name"].split("/", 1)[1] for m in found
+                 if "generateContent" in m.get("supportedGenerationMethods", [])
+                 and "flash" in m["name"]
+                 and not any(x in m["name"] for x in ("image", "tts", "live", "audio", "embedding", "thinking", "robotics", "computer"))]
+        # сначала устойчивые версии, потом превью; «lite» — в конец
+        names.sort(key=lambda n: ("lite" in n, any(x in n for x in ("preview", "exp")), n))
+        models += [n for n in names if n not in models][:4]
+    except Exception as e:
+        log(f"Gemini: список моделей не получен: {e}")
+        models += ["gemini-flash-latest", "gemini-flash-lite-latest"]
+    for model, attempt in [(m, n) for m in models for n in range(2)]:
+        body = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json",
+                                 "maxOutputTokens": 8000, "temperature": 0.7},
+        }).encode()
+        req = urllib.request.Request(f"{base}/models/{model}:generateContent", data=body, headers=hdr)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                resp = json.loads(r.read())
+            parts = resp["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+            j = json.loads(text[text.index("{"): text.rindex("}") + 1])
+            log(f"Gemini ({model}) ответил")
+            return j
+        except urllib.error.HTTPError as e:
+            log(f"Gemini {model}: HTTP {e.code} {e.read()[:200]!r}")
+        except Exception as e:
+            log(f"Gemini {model} (попытка {attempt + 1}): {e}")
+    return None
+
+
+def ask_ai(prompt: str):
+    """Сначала бесплатный Gemini, если задан его ключ; иначе Claude."""
+    return ask_gemini(prompt) or ask_claude(prompt)
+
+
 def ask_claude(prompt: str):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
-        log("Нет ANTHROPIC_API_KEY — беру запасной вариант")
+        log("Нет ключа ИИ (GEMINI_API_KEY / ANTHROPIC_API_KEY) — беру запасной вариант")
         return None
     for model, attempt in [(m, n) for m in MODELS for n in range(3)]:
         body = json.dumps({
@@ -263,7 +312,7 @@ def build(day: dt.date, offline: Path | None):
     prompt = PROMPT.format(
         date_human=f"{day.day} {MONTHS[day.month - 1]} {day.year}",
         weekday=WEEKDAYS[day.weekday()], news_block=news_block(news), recent=recent)
-    ai = ask_claude(prompt)
+    ai = ask_ai(prompt)
 
     brief = {
         "date": day.isoformat(),
