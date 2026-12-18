@@ -81,6 +81,9 @@ class Native {
       (await _call<bool>('widgetSupported')) ?? false;
 
   /// Добавить виджет: size — 'small' (2×2), 'medium' (4×2), 'large' (4×4).
+  /// Погода одной строкой для виджетов «Утро для двоих».
+  static Future<void> saveMorning(String line) => _call<void>('saveMorning', line);
+
   static Future<bool> pinWidget([String size = 'medium']) async =>
       (await _call<bool>('pinWidget', size)) ?? false;
 

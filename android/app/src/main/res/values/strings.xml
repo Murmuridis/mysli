@@ -3,4 +3,8 @@
     <string name="widget_description">Мысль дня — средний виджет 4×2</string>
     <string name="widget_small">Мысль дня — маленький виджет 2×2</string>
     <string name="widget_large">Мысль дня — большой виджет 4×4, с датой</string>
+    <string name="morning_tea_small">Утро для двоих · «Тёплый чай» 2×2</string>
+    <string name="morning_tea_wide">Утро для двоих · «Тёплый чай» 4×2</string>
+    <string name="morning_paper_small">Утро для двоих · «Газета» 2×2</string>
+    <string name="morning_paper_wide">Утро для двоих · «Газета» 4×2</string>
 </resources>

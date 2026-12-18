@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/m_frame" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/m_root" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/morning_tea_bg" android:orientation="vertical" android:padding="10dp">
+        <TextView android:id="@+id/m_greet" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="serif" android:textColor="#B5651D" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/m_weather" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="serif" android:textColor="#4A3426" android:textSize="11sp"  android:maxLines="1" android:ellipsize="end" android:layout_marginTop="3dp"/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:background="#C9B18F"/>
+        <TextView android:id="@+id/m_news1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="serif" android:textColor="#4A3426" android:textSize="11sp"  android:maxLines="4" android:ellipsize="end"/>
+        <TextView android:id="@+id/m_src" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="serif" android:textColor="#8A6A4A" android:textSize="9sp" android:textStyle="italic" android:maxLines="1" android:layout_marginTop="3dp"/>
+    </LinearLayout>
+</FrameLayout>

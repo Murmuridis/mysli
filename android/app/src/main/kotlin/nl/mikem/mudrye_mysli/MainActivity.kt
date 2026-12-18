@@ -228,6 +228,11 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
 
+                    "saveMorning" -> {
+                        MorningWidget.saveWeather(this, call.arguments as? String ?: "")
+                        result.success(null)
+                    }
+
                     "scheduleReminder" -> {
                         val times = (call.arguments as? List<*>)
                             ?.mapNotNull { (it as? Number)?.toInt() } ?: emptyList()
@@ -268,7 +273,10 @@ class MainActivity : FlutterActivity() {
                             if (mgr.isRequestPinAppWidgetSupported) {
                                 val size = call.arguments as? String ?: "medium"
                                 ok = mgr.requestPinAppWidget(
-                                    android.content.ComponentName(this, QuoteWidget.providerFor(size)),
+                                    android.content.ComponentName(
+                                        this,
+                                        MorningWidget.providerFor(size) ?: QuoteWidget.providerFor(size)
+                                    ),
                                     null, null
                                 )
                             }

@@ -94,6 +94,10 @@ class _BriefingScreenState extends State<BriefingScreen>
     setState(() => _w = _WState.loading);
     try {
       final w = await Briefing.weather(ask: ask);
+      if (w != null) {
+        final tip = w.advice.isEmpty ? '' : ', ${w.advice.first}';
+        Native.saveMorning('${w.icon} ${w.temp}° ${w.desc.toLowerCase()}$tip');
+      }
       if (!mounted) return;
       setState(() {
         _weather = w;

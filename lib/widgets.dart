@@ -379,6 +379,20 @@ Future<bool> chooseWidget(BuildContext context) async {
                   'Полоса во всю ширину экрана', 88, 44, 3),
               option('large', 'Большой · 4×4',
                   'Крупный текст, дата и автор', 72, 72, 6),
+              const SizedBox(height: 8),
+              const Text('Утро для двоих',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('Приветствие, погода и новости дня.',
+                  style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+              const SizedBox(height: 8),
+              option('tea_small', '«Тёплый чай» · 2×2',
+                  'Квадрат: приветствие, погода, главная новость', 46, 46, 4),
+              option('tea_wide', '«Тёплый чай» · 4×2',
+                  'Две новости, на всю ширину', 88, 44, 4),
+              option('paper_small', '«Газета» · 2×2',
+                  'Квадрат в виде газетной шапки', 46, 46, 4),
+              option('paper_wide', '«Газета» · 4×2',
+                  'Две новости, строгое оформление', 88, 44, 4),
             ],
           ),
         ),
@@ -388,15 +402,20 @@ Future<bool> chooseWidget(BuildContext context) async {
   if (size == null || !context.mounted) return false;
   final ok = supported && await Native.pinWidget(size);
   if (!ok && context.mounted) {
+    final morning = size.contains('_');
     final name = switch (size) {
       'small' => 'маленький',
       'large' => 'большой',
+      'tea_small' => '«Тёплый чай» 2×2',
+      'tea_wide' => '«Тёплый чай» 4×2',
+      'paper_small' => '«Газета» 2×2',
+      'paper_wide' => '«Газета» 4×2',
       _ => 'средний',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         duration: const Duration(seconds: 6),
         content: Text('Добавьте вручную: долгое нажатие на рабочий стол → '
-            'Виджеты → «МурДень» → «Мысль дня · $name».')));
+            'Виджеты → «МурДень» → «${morning ? 'Утро для двоих' : 'Мысль дня'} · $name».')));
   }
   return ok;
 }

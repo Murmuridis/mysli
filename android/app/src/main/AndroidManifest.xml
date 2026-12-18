@@ -91,6 +91,52 @@
                 android:resource="@xml/quote_widget_large_info" />
         </receiver>
 
+        <!-- Виджеты «Утро для двоих»: два дизайна, два размера -->
+        <receiver
+            android:name=".MorningTeaSmall"
+            android:label="Утро для двоих · Тёплый чай 2×2"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/morning_tea_small_info" />
+        </receiver>
+        <receiver
+            android:name=".MorningTeaWide"
+            android:label="Утро для двоих · Тёплый чай 4×2"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/morning_tea_wide_info" />
+        </receiver>
+        <receiver
+            android:name=".MorningPaperSmall"
+            android:label="Утро для двоих · Газета 2×2"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/morning_paper_small_info" />
+        </receiver>
+        <receiver
+            android:name=".MorningPaperWide"
+            android:label="Утро для двоих · Газета 4×2"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/morning_paper_wide_info" />
+        </receiver>
+
         <!-- Открытки с цитатами для «Поделиться картинкой» -->
         <provider
             android:name=".CardProvider"
