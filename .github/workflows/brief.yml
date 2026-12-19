@@ -9,6 +9,10 @@ on:
     # уже есть, он ничего не пересобирает.
     - cron: "5 4 * * *"
     - cron: "5 5 * * *"
+    - cron: "37 5 * * *"
+    - cron: "17 6 * * *"
+    - cron: "47 6 * * *"
+    - cron: "27 7 * * *"
   workflow_dispatch:
     inputs:
       force:
