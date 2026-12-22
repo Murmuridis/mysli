@@ -26,17 +26,17 @@ function humanDate(iso) {
 // на своём хостинге config.js указывает на GitHub.
 const DATA = window.MURDEN_DATA || 'data/';
 
-async function getJSON(url) {
-  const r = await fetch(url, { cache: 'no-cache' });
+async function getJSON(url, bust) {
+  const r = await fetch(bust ? url + (url.includes('?') ? '&' : '?') + 't=' + Date.now() : url, { cache: 'no-store' });
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
 
-async function loadBrief() {
+async function loadBrief(bust) {
   const want = new URLSearchParams(location.search).get('d');
-  try { days = await getJSON(DATA + 'days.json'); } catch (e) { days = []; }
+  try { days = await getJSON(DATA + 'days.json', bust); } catch (e) { days = []; }
   try {
-    brief = await getJSON(want ? `${DATA}archive/${want}.json` : DATA + 'today.json');
+    brief = await getJSON(want ? `${DATA}archive/${want}.json` : DATA + 'today.json', bust);
   } catch (e) {
     $('news').innerHTML = '<div class="skeleton">Выпуск пока не собран. Первый появится после утреннего запуска.</div>';
     return;
@@ -55,7 +55,7 @@ function render() {
   document.title = `МурДень · ${humanDate(b.date)}`;
   const stale = $('stale');
   stale.hidden = isToday || !!viewing;
-  if (!isToday && !viewing) stale.textContent = 'Свежий выпуск ещё готовится — пока показан вчерашний.';
+  if (!isToday && !viewing) stale.textContent = 'Свежий выпуск ещё готовится — пока показан предыдущий.';
 
   $('news').innerHTML = (b.news || []).map((n) => `
     <article class="card news">
@@ -251,6 +251,19 @@ function speechText() {
   return parts.filter(Boolean);
 }
 
+$('refresh').onclick = async () => {
+  const btn = $('refresh');
+  if (btn.classList.contains('spin')) return;
+  btn.classList.add('spin');
+  const was = brief && brief.date;
+  try { await Promise.all([loadBrief(true), loadWeather()]); } catch (e) {}
+  btn.classList.remove('spin');
+  const st = $('stale');
+  if (brief && brief.date === was && brief.date !== localISO()) {
+    st.hidden = false;
+    st.textContent = 'Свежего выпуска пока нет: его собирает GitHub, иногда это занимает до пары часов. Попробуйте позже.';
+  }
+};
 $('speak').onclick = () => {
   const btn = $('speak');
   if (!('speechSynthesis' in window) || !brief) return;

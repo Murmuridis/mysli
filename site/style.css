@@ -124,3 +124,7 @@ footer { margin-top: 18px; text-align: center; }
 .meta { font-size: 13px; color: var(--muted); }
 
 .skeleton { color: var(--muted); font-size: 15px; padding: 6px 4px; }
+
+.mast-btns { display: inline-flex; gap: 8px; }
+.icon-btn.spin svg { animation: mdspin .9s linear infinite; }
+@keyframes mdspin { to { transform: rotate(360deg); } }

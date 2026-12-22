@@ -1,5 +1,5 @@
 // Офлайн-оболочка: страница и стили из кэша, данные — сначала из сети.
-const CACHE = 'brifing-v1';
+const CACHE = 'brifing-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
